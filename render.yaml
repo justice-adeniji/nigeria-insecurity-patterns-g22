@@ -1,0 +1,11 @@
+# Render Blueprint: tells Render how to build and start this dashboard.
+services:
+  - type: web
+    name: nigeria-insecurity-patterns-g22
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:server
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7

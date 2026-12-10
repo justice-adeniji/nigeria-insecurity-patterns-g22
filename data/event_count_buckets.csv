@@ -1,0 +1,5 @@
+bucket,records,fatal_records,pct_with_fatality,total_events,total_fatalities
+1 event,10689,5556,52.0,10689,21787
+2 to 3 events,4547,3275,72.0,10400,26542
+4 to 9 events,1852,1584,85.5,9966,31130
+10 or more events,282,270,95.7,3765,11164
