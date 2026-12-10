@@ -85,7 +85,7 @@ states_pv = pv.groupby("admin1", as_index=True).agg(
 states_pv["share_pct"] = states_pv["fatalities"] / PV_FATALITIES * 100
 states_pv["fpe"] = states_pv["fatalities"] / states_pv["events"]
 TOP10_STATES = states_pv.sort_values("fatalities", ascending=False).head(10)
-TOP5_SHARE = TOP10_STATES["share_pct"].head(5).sum()
+TOP5_SHARE = TOP10_STATES["share_pct"].round(1).head(5).sum()
 BORNO_SHARE = states_pv.loc["Borno", "share_pct"]
 BORNO_FAT = int(states_pv.loc["Borno", "fatalities"])
 
@@ -177,10 +177,12 @@ app.index_string = """<!DOCTYPE html>
   .kpi:nth-child(2) .kpi-value { color: #c4501b; }
   .kpi-label { font-size: 13px; color: #475a5e; margin-top: 2px; font-weight: 600; }
   .kpi-sub { font-size: 12px; color: #6d7f84; margin-top: 2px; }
-  .filters { background: #fff; border-radius: 10px; padding: 16px 20px; margin-bottom: 18px;
+  .filters { background: #fff; border-radius: 10px; padding: 16px 22px; margin-bottom: 18px;
              box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-             display: grid; grid-template-columns: 1.1fr 1.6fr 1.6fr 1.7fr; gap: 18px; align-items: start; }
-  .filters label { font-weight: 600; font-size: 13px; display: block; margin-bottom: 6px; color: #2f4b52; }
+             display: grid; grid-template-columns: 1fr 1fr; gap: 16px 28px; align-items: start; }
+  .filters > div > label { font-weight: 600; font-size: 13px; display: block; margin-bottom: 8px; color: #2f4b52; }
+  .scope-radio { display: flex; gap: 20px; align-items: center; padding-top: 4px; }
+  .scope-radio label { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; cursor: pointer; margin: 0; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   .card { background: #fff; border-radius: 10px; padding: 16px 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
   .card h3 { margin: 2px 0 8px; font-size: 17px; color: #1e2b2e; }
@@ -240,7 +242,7 @@ app.layout = html.Div(
                     ],
                     className="kpis",
                 ),
-                # Filter bar
+                # Filter bar (2x2 layout so the Years slider has plenty of room)
                 html.Div(
                     [
                         html.Div(
@@ -248,12 +250,26 @@ app.layout = html.Div(
                                 html.Label("Analysis Scope"),
                                 dcc.RadioItems(
                                     options=[
-                                        {"label": " Political violence", "value": "pv"},
-                                        {"label": " All event types", "value": "all"},
+                                        {"label": "Political violence", "value": "pv"},
+                                        {"label": "All event types", "value": "all"},
                                     ],
                                     value="pv",
                                     id="scope",
-                                    labelStyle={"display": "block", "marginBottom": "4px", "fontSize": "13px"},
+                                    inline=True,
+                                    className="scope-radio",
+                                ),
+                            ]
+                        ),
+                        html.Div(
+                            [
+                                html.Label("Years"),
+                                dcc.RangeSlider(
+                                    min=int(min(YEARS)),
+                                    max=int(max(YEARS)),
+                                    step=1,
+                                    value=[int(min(YEARS)), int(max(YEARS))],
+                                    id="years",
+                                    marks={int(y): str(y) for y in YEARS},
                                 ),
                             ]
                         ),
@@ -278,19 +294,6 @@ app.layout = html.Div(
                                     multi=True,
                                     id="states",
                                     placeholder="All 36 states + FCT",
-                                ),
-                            ]
-                        ),
-                        html.Div(
-                            [
-                                html.Label("Years"),
-                                dcc.RangeSlider(
-                                    min=int(min(YEARS)),
-                                    max=int(max(YEARS)),
-                                    step=1,
-                                    value=[int(min(YEARS)), int(max(YEARS))],
-                                    id="years",
-                                    marks={int(y): str(y) for y in YEARS},
                                 ),
                             ]
                         ),
